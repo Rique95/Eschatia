@@ -1,0 +1,25 @@
+Categories:
+  - Writing
+License: MIT
+AuthorName: R.S.S
+SourceCode: https://github.com/Rique95/Eschatia
+IssueTracker: https://github.com/Rique95/Eschatia/issues
+
+AutoName: Eschatía
+
+RepoType: git
+Repo: https://github.com/Rique95/Eschatia.git
+
+Builds:
+  - versionName: '1.1'
+    versionCode: 3
+    commit: d74bbef089b514c4ff977cd3fd5aa36905ccb189
+    prebuild: test -f "$$SDK$$/platforms/android-36/android.jar" && test -x "$$SDK$$/build-tools/37.0.0/d8"
+      || sdkmanager --sdk_root="$$SDK$$" 'platforms;android-36' 'build-tools;37.0.0'
+    build: ANDROID_SDK_ROOT="$$SDK$$" ANDROID_BUILD_TOOLS="$$SDK$$/build-tools/37.0.0" ./build.sh --unsigned
+    output: build/Eschatia-unsigned.apk
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+(\.[0-9]+)?$
+CurrentVersion: '1.1'
+CurrentVersionCode: 3

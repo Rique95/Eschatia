@@ -25,3 +25,9 @@ The build script signs `build/Eschatia.apk` with a local key. On Android 11 or n
 ## License
 
 The app is licensed under the MIT License. The bundled Cantarell typeface is distributed under the SIL Open Font License 1.1, included alongside the font.
+
+## F-Droid
+
+Eschatía is being prepared for F-Droid. The build uses OpenJDK and Android SDK tools, with no bundled runtime libraries. Run `./build.sh --unsigned` to produce `build/Eschatia-unsigned.apk` without a signing key. The [F-Droid build recipe](.fdroid.yml) can be submitted as `metadata/br.app.eschatia.yml` in fdroiddata. Store copy and icons are available in English and Brazilian Portuguese under [Fastlane metadata](fastlane/metadata/android).
+
+F-Droid would sign its own build. Android requires matching signing certificates to update an installed app in place.
