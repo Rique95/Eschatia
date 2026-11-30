@@ -1,0 +1,1 @@
+Eschatía now supports US English and Brazilian Portuguese, with localized dates and times. Choose a per-app language in Android settings on Android 13 and later. Your existing memories stay intact.

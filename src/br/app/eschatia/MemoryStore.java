@@ -22,16 +22,14 @@ final class MemoryStore {
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}’'-]*");
     private static final DateTimeFormatter NAME_TIME =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT);
-    private static final DateTimeFormatter DISPLAY_TIME =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm", new Locale("pt", "BR"));
     private final File directory;
 
     MemoryStore(File files) {
         directory = new File(files, DIRECTORY);
     }
 
-    void save(String text) throws IOException {
-        String title = title(text);
+    void save(String text, String untitled, String createdFormat) throws IOException {
+        String title = title(text, untitled);
         String slug = Normalizer.normalize(title, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
@@ -39,16 +37,17 @@ final class MemoryStore {
 
         OffsetDateTime now = OffsetDateTime.now();
         if (!directory.isDirectory() && !directory.mkdirs()) {
-            throw new IOException("Não foi possível criar a pasta de memórias");
+            throw new IOException("Could not create " + directory);
         }
 
-        String date = now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        String created = String.format(Locale.ROOT, createdFormat,
+                now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
         File destination = new File(directory,
                 now.format(NAME_TIME) + "-" + slug + "-" + UUID.randomUUID() + ".md");
         File pending = File.createTempFile("memoria-", ".tmp", directory);
         try {
             try (FileOutputStream output = new FileOutputStream(pending)) {
-                output.write(("# " + title + "\n\nCriado em " + date + "\n\n" + text)
+                output.write(("# " + title + "\n\n" + created + "\n\n" + text)
                         .getBytes(StandardCharsets.UTF_8));
                 output.getFD().sync();
             }
@@ -67,10 +66,11 @@ final class MemoryStore {
                 String heading = reader.readLine();
                 reader.readLine();
                 String date = reader.readLine();
-                if (heading != null && heading.startsWith("# ") && date != null
-                        && date.startsWith("Criado em ")) {
+                // Both legacy and localized headers end in the original ISO timestamp.
+                int timestamp = date == null ? -1 : date.lastIndexOf(' ');
+                if (heading != null && heading.startsWith("# ") && timestamp >= 0) {
                     entries.add(new Entry(file, heading.substring(2),
-                            OffsetDateTime.parse(date.substring("Criado em ".length()))));
+                            OffsetDateTime.parse(date.substring(timestamp + 1))));
                 }
             } catch (IOException | java.time.DateTimeException ignored) {
                 // Um arquivo inválido não impede a consulta das outras memórias.
@@ -80,7 +80,7 @@ final class MemoryStore {
         return entries;
     }
 
-    private static String title(String text) {
+    private static String title(String text, String untitled) {
         Matcher words = WORD.matcher(text);
         StringBuilder title = new StringBuilder();
         for (int count = 0; count < 6 && words.find(); count++) {
@@ -91,7 +91,7 @@ final class MemoryStore {
                         Math.min(54, title.codePointCount(0, title.length())))).trim();
             }
         }
-        return title.length() == 0 ? "Memória" : title.toString();
+        return title.length() == 0 ? untitled : title.toString();
     }
 
     static final class Entry {
@@ -103,10 +103,6 @@ final class MemoryStore {
             this.file = file;
             this.title = title;
             this.created = created;
-        }
-
-        String date() {
-            return created.format(DISPLAY_TIME);
         }
 
         String body() throws IOException {

@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -29,7 +30,9 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextWatcher;
 import android.text.TextUtils;
+import android.text.format.DateFormat;
 import android.util.AtomicFile;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -51,8 +54,9 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -65,7 +69,7 @@ public final class MainActivity extends Activity {
     private static final int RULE = 0xff333333;
     private static final int MATCH = FrameLayout.LayoutParams.MATCH_PARENT;
     private static final int WRAP = FrameLayout.LayoutParams.WRAP_CONTENT;
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
+    private static final Locale PORTUGUESE_BRAZIL = Locale.forLanguageTag("pt-BR");
 
     private enum Icon { BACK, ARCHIVE, OPTIONS }
 
@@ -88,7 +92,7 @@ public final class MainActivity extends Activity {
 
     private final Runnable updateTime = new Runnable() {
         @Override public void run() {
-            clock.setText(LocalTime.now().format(TIME));
+            clock.setText(DateFormat.getTimeFormat(MainActivity.this).format(new Date()));
             handler.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000);
         }
     };
@@ -99,10 +103,21 @@ public final class MainActivity extends Activity {
             int level = intent.getIntExtra("level", -1);
             int scale = intent.getIntExtra("scale", 0);
             if (level >= 0 && scale > 0) {
-                battery.setText(Math.round(100f * level / scale) + "%");
+                battery.setText(getString(R.string.battery_percentage, Math.round(100f * level / scale)));
             }
         }
     };
+
+    @Override protected void attachBaseContext(Context base) {
+        // The activity configuration includes the Android per-app language preference.
+        Locale preferred = base.getResources().getConfiguration().getLocales().get(0);
+        Locale supported = "pt".equals(preferred.getLanguage()) && "BR".equals(preferred.getCountry())
+                ? PORTUGUESE_BRAZIL : Locale.US;
+        // Restrict resource matching to the supported locale, including for pt-PT.
+        Configuration localized = new Configuration();
+        localized.setLocale(supported);
+        super.attachBaseContext(base.createConfigurationContext(localized));
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -210,13 +225,15 @@ public final class MainActivity extends Activity {
 
         clock = label("", 68, WHITE, light);
         clock.setGravity(Gravity.CENTER);
+        clock.setMaxLines(1);
+        clock.setAutoSizeTextTypeUniformWithConfiguration(24, 68, 1, TypedValue.COMPLEX_UNIT_SP);
         clock.setLetterSpacing(-.035f);
         clock.setFontFeatureSettings("'tnum'");
         FrameLayout.LayoutParams timePosition = frame(MATCH, dp(83), Gravity.TOP);
         timePosition.topMargin = dp(24);
         hero.addView(clock, timePosition);
 
-        phrase = label("Apenas idealize.\nNo seu tempo.", 24, WHITE, light);
+        phrase = label(getString(R.string.contemplative_message), 24, WHITE, light);
         phrase.setGravity(Gravity.CENTER);
         phrase.setLineSpacing(dp(3), 1f);
         phrase.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -225,7 +242,7 @@ public final class MainActivity extends Activity {
         phrasePosition.topMargin = dp(24);
         hero.addView(phrase, phrasePosition);
 
-        archiveButton = icon(Icon.ARCHIVE, "Abrir memórias");
+        archiveButton = icon(Icon.ARCHIVE, getString(R.string.open_memories));
         FrameLayout.LayoutParams archivePosition = frame(dp(48), dp(48), Gravity.TOP | Gravity.LEFT);
         archivePosition.topMargin = dp(11);
         archivePosition.leftMargin = dp(15);
@@ -252,7 +269,7 @@ public final class MainActivity extends Activity {
         editor.setHorizontallyScrolling(false);
         editor.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        editor.setHint("Escreva. Idealize. Crie.");
+        editor.setHint(R.string.writing_hint);
         editor.setTypeface(regular);
         GradientDrawable cursor = shape(WHITE, Color.TRANSPARENT, 1);
         cursor.setSize(dp(2), dp(22));
@@ -261,7 +278,7 @@ public final class MainActivity extends Activity {
         editor.setHighlightColor(0xff555555);
         panel.addView(editor, new LinearLayout.LayoutParams(MATCH, 0, 1f));
 
-        memorize = label("Memorizar", 14, WHITE, medium);
+        memorize = label(getString(R.string.memorize), 14, WHITE, medium);
         memorize.setGravity(Gravity.CENTER);
         memorize.setPadding(dp(16), 0, dp(16), 0);
         memorize.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),
@@ -386,9 +403,9 @@ public final class MainActivity extends Activity {
         String text = editor.getText().toString();
         if (!hasContent(text)) return;
         try {
-            store.save(text);
+            store.save(text, getString(R.string.untitled_memory), getString(R.string.memory_created));
         } catch (IOException error) {
-            toast("Não foi possível memorizar o texto.");
+            toast(R.string.error_save_memory);
             return;
         }
         draft.delete();
@@ -411,7 +428,7 @@ public final class MainActivity extends Activity {
             editor.setSelection(Math.max(0, Math.min(savedStart, editor.length())),
                     Math.max(0, Math.min(savedEnd, editor.length())));
         } catch (IOException | java.nio.BufferUnderflowException error) {
-            toast("Não foi possível abrir o rascunho.");
+            toast(R.string.error_open_draft);
         }
     }
 
@@ -433,7 +450,7 @@ public final class MainActivity extends Activity {
                 draft.finishWrite(output);
             } catch (IOException error) {
                 draft.failWrite(output);
-                toast("Não foi possível guardar o rascunho.");
+                toast(R.string.error_save_draft);
                 return;
             }
         }
@@ -484,11 +501,11 @@ public final class MainActivity extends Activity {
 
         FrameLayout actions = new FrameLayout(this);
         page.addView(actions, new LinearLayout.LayoutParams(MATCH, dp(48)));
-        View back = icon(Icon.BACK, "Voltar");
+        View back = icon(Icon.BACK, getString(R.string.back));
         actions.addView(back, frame(dp(48), MATCH, Gravity.LEFT));
         back.setOnClickListener(view -> goBack());
         if (entry != null) {
-            View options = icon(Icon.OPTIONS, "Opções da memória");
+            View options = icon(Icon.OPTIONS, getString(R.string.memory_options));
             actions.addView(options, frame(dp(48), MATCH, Gravity.RIGHT));
             options.setOnClickListener(view -> showMemoryOptions(view, entry));
         }
@@ -514,10 +531,10 @@ public final class MainActivity extends Activity {
 
     private void showArchive() {
         reading = false;
-        LinearLayout contents = showPage("Memórias", null);
+        LinearLayout contents = showPage(getString(R.string.memories), null);
         List<MemoryStore.Entry> entries = store.list();
         if (entries.isEmpty()) {
-            TextView empty = label("Nenhuma memória ainda.", 17, MUTED, regular);
+            TextView empty = label(getString(R.string.empty_memories), 17, MUTED, regular);
             empty.setPadding(0, dp(12), 0, 0);
             contents.addView(empty);
         }
@@ -531,7 +548,7 @@ public final class MainActivity extends Activity {
             title.setMaxLines(2);
             title.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(title);
-            TextView date = label(entry.date(), 13, MUTED, regular);
+            TextView date = label(memoryDate(entry.created), 13, MUTED, regular);
             date.setPadding(0, dp(6), 0, 0);
             row.addView(date);
             contents.addView(row, new LinearLayout.LayoutParams(MATCH, WRAP));
@@ -547,7 +564,7 @@ public final class MainActivity extends Activity {
         try {
             body = entry.body();
         } catch (IOException error) {
-            toast("Não foi possível abrir esta memória.");
+            toast(R.string.error_open_memory);
             return;
         }
         reading = true;
@@ -556,7 +573,7 @@ public final class MainActivity extends Activity {
         title.setAccessibilityHeading(true);
         title.setPadding(0, dp(17), 0, dp(10));
         contents.addView(title);
-        TextView date = label(entry.date(), 13, MUTED, regular);
+        TextView date = label(memoryDate(entry.created), 13, MUTED, regular);
         contents.addView(date);
         TextView text = label(body, 18, WHITE, regular);
         text.setPadding(0, dp(28), 0, 0);
@@ -564,6 +581,16 @@ public final class MainActivity extends Activity {
         text.setTextIsSelectable(true);
         text.setHighlightColor(0xff555555);
         contents.addView(text, new LinearLayout.LayoutParams(MATCH, WRAP));
+    }
+
+    private String memoryDate(OffsetDateTime created) {
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
+        String datePattern = DateFormat.getBestDateTimePattern(locale, "yMMdd");
+        String timePattern = DateFormat.getBestDateTimePattern(locale,
+                DateFormat.is24HourFormat(this) ? "Hm" : "hm");
+        return getString(R.string.memory_date_time,
+                created.format(DateTimeFormatter.ofPattern(datePattern, locale)),
+                created.format(DateTimeFormatter.ofPattern(timePattern, locale)));
     }
 
     private void showMemoryOptions(View anchor, MemoryStore.Entry entry) {
@@ -574,11 +601,11 @@ public final class MainActivity extends Activity {
         popup.setBackgroundDrawable(shape(Color.BLACK, RULE, 15));
         popup.setOutsideTouchable(true);
         popup.setAnimationStyle(R.style.MemoryMenuAnimation);
-        addMemoryAction(menu, "Exportar", () -> {
+        addMemoryAction(menu, getString(R.string.export), () -> {
             popup.dismiss();
             exportMemory(entry);
         });
-        addMemoryAction(menu, "Apagar", () -> {
+        addMemoryAction(menu, getString(R.string.delete), () -> {
             popup.dismiss();
             confirmDeletion(entry);
         });
@@ -599,7 +626,7 @@ public final class MainActivity extends Activity {
 
     private void exportMemory(MemoryStore.Entry entry) {
         if (!entry.file.isFile()) {
-            toast("Não foi possível exportar esta memória.");
+            toast(R.string.error_export_memory);
             return;
         }
         Uri uri = MemoryShareProvider.uriFor(entry.file);
@@ -610,7 +637,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(Intent.createChooser(send, null));
         } catch (ActivityNotFoundException error) {
-            toast("Não foi possível abrir o compartilhamento.");
+            toast(R.string.error_open_share);
         }
     }
 
@@ -618,22 +645,22 @@ public final class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(24), dp(24), dp(24), dp(10));
-        TextView title = label("Apagar memória?", 21, WHITE, medium);
+        TextView title = label(getString(R.string.delete_memory_title), 21, WHITE, medium);
         title.setAccessibilityHeading(true);
         content.addView(title);
-        TextView warning = label("A memória será apagada permanentemente.", 16, MUTED, regular);
+        TextView warning = label(getString(R.string.delete_memory_warning), 16, MUTED, regular);
         warning.setPadding(0, dp(10), 0, 0);
         content.addView(warning);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setView(content)
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Apagar", (window, choice) -> {
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (window, choice) -> {
                     try {
                         Files.delete(entry.file.toPath());
                         showArchive();
                     } catch (IOException error) {
-                        toast("Não foi possível apagar esta memória.");
+                        toast(R.string.error_delete_memory);
                     }
                 })
                 .create();
@@ -720,7 +747,7 @@ public final class MainActivity extends Activity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private void toast(String message) {
+    private void toast(int message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 }

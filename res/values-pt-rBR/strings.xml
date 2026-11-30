@@ -1,0 +1,24 @@
+<resources>
+    <string name="writing_hint">Escreva. Idealize. Crie.</string>
+    <string name="contemplative_message">Apenas idealize.\nNo seu tempo.</string>
+    <string name="memorize">Memorizar</string>
+    <string name="open_memories">Abrir memórias</string>
+    <string name="memories">Memórias</string>
+    <string name="memory_options">Opções da memória</string>
+    <string name="empty_memories">Nenhuma memória ainda.</string>
+    <string name="back">Voltar</string>
+    <string name="export">Exportar</string>
+    <string name="delete">Apagar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete_memory_title">Apagar memória?</string>
+    <string name="delete_memory_warning">A memória será apagada permanentemente.</string>
+    <string name="error_save_memory">Não foi possível memorizar o texto.</string>
+    <string name="error_open_memory">Não foi possível abrir esta memória.</string>
+    <string name="error_export_memory">Não foi possível exportar esta memória.</string>
+    <string name="error_delete_memory">Não foi possível apagar esta memória.</string>
+    <string name="error_open_share">Não foi possível abrir o compartilhamento.</string>
+    <string name="error_open_draft">Não foi possível abrir o rascunho.</string>
+    <string name="error_save_draft">Não foi possível guardar o rascunho.</string>
+    <string name="untitled_memory">Memória</string>
+    <string name="memory_created">Criado em %1$s</string>
+</resources>

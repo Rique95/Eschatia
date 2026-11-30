@@ -1,0 +1,1 @@
+O Eschatía agora tem interface em português brasileiro e inglês dos EUA, com datas e horários localizados. A partir do Android 13, escolha o idioma do app nas configurações do sistema. Suas memórias permanecem intactas.

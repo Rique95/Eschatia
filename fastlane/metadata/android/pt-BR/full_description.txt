@@ -5,3 +5,5 @@ Eschatía é um espaço tranquilo para pensamentos, ideias e textos mais longos.
 Salve cada pensamento como um arquivo Markdown com data e hora no seu arquivo local. Você pode reler, compartilhar ou apagar qualquer memória.
 
 Eschatía funciona inteiramente offline, sem contas, anúncios ou rastreamento.
+
+A interface está disponível em português brasileiro e inglês dos EUA. A partir do Android 13, você pode escolher o idioma do app nas configurações do Android.

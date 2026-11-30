@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name" translatable="false">Eschatía</string>
+    <string name="battery_percentage" translatable="false">%1$d%%</string>
+    <string name="memory_date_time" translatable="false">%1$s · %2$s</string>
+    <string name="writing_hint">Write. Imagine. Create.</string>
+    <string name="contemplative_message">Just imagine.\nTake your time.</string>
+    <string name="memorize">Memorize</string>
+    <string name="open_memories">Open memories</string>
+    <string name="memories">Memories</string>
+    <string name="memory_options">Memory options</string>
+    <string name="empty_memories">No memories yet.</string>
+    <string name="back">Back</string>
+    <string name="export">Export</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_memory_title">Delete memory?</string>
+    <string name="delete_memory_warning">This memory will be permanently deleted.</string>
+    <string name="error_save_memory">Couldn’t save the text.</string>
+    <string name="error_open_memory">Couldn’t open this memory.</string>
+    <string name="error_export_memory">Couldn’t export this memory.</string>
+    <string name="error_delete_memory">Couldn’t delete this memory.</string>
+    <string name="error_open_share">Couldn’t open the share menu.</string>
+    <string name="error_open_draft">Couldn’t open the draft.</string>
+    <string name="error_save_draft">Couldn’t save the draft.</string>
+    <string name="untitled_memory">Memory</string>
+    <string name="memory_created">Created on %1$s</string>
+</resources>

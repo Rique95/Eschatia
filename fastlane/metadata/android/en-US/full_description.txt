@@ -5,3 +5,5 @@ Eschatía offers a quiet space for thoughts, ideas, and longer texts. A clock, b
 Save each thought as a dated Markdown file in your local archive. Revisit, share, or delete any saved note.
 
 Eschatía works entirely offline, with no accounts, ads, or tracking.
+
+The interface is available in US English and Brazilian Portuguese. On Android 13 and later, you can choose the app’s language in Android settings.
