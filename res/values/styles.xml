@@ -1,0 +1,14 @@
+<resources>
+    <style name="EschatiaTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:colorAccent">#ffffff</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="MemoryMenuAnimation" parent="">
+        <item name="android:windowEnterAnimation">@anim/memory_menu_enter</item>
+        <item name="android:windowExitAnimation">@anim/memory_menu_exit</item>
+    </style>
+</resources>
