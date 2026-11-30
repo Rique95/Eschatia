@@ -1,0 +1,7 @@
+Escreva. Idealize. Crie.
+
+Eschatía é um espaço tranquilo para pensamentos, ideias e textos mais longos. Em uma tela de preto puro, você vê a hora, o nível da bateria e, de tempos em tempos, uma mensagem contemplativa. O campo de escrita cresce com o texto e guarda seu rascunho ao sair.
+
+Salve cada pensamento como um arquivo Markdown com data e hora no seu arquivo local. Você pode reler, compartilhar ou apagar qualquer memória.
+
+Eschatía funciona inteiramente offline, sem contas, anúncios ou rastreamento.

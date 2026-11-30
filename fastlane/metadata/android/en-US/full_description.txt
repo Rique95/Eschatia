@@ -1,0 +1,7 @@
+Write. Imagine. Create.
+
+Eschatía offers a quiet space for thoughts, ideas, and longer texts. A clock, battery level, and an occasional message sit on a pure black screen. The writing field expands as you write, and your draft stays available when you leave.
+
+Save each thought as a dated Markdown file in your local archive. Revisit, share, or delete any saved note.
+
+Eschatía works entirely offline, with no accounts, ads, or tracking.

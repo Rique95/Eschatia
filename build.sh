@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if (( $# > 1 )) || [[ -n ${1:-} && $1 != --unsigned ]]; then
+    echo "Usage: $0 [--unsigned]" >&2
+    exit 2
+fi
 cd "$(dirname "$0")"
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
 : "${sdk:?Defina ANDROID_SDK_ROOT com o caminho do Android SDK}"
@@ -16,6 +20,11 @@ jar cf "$work/classes.jar" -C "$work/classes" .
 "$tools/d8" --min-api 30 --lib "$platform" --output "$work/dex" "$work/classes.jar"
 jar uf "$work/app.apk" -C "$work/dex" classes.dex
 "$tools/zipalign" -f 4 "$work/app.apk" "$work/aligned.apk"
+if [[ ${1:-} == --unsigned ]]; then
+    cp "$work/aligned.apk" "$out/Eschatia-unsigned.apk"
+    exit 0
+fi
+
 if [[ ! -f "$out/eschatia.p12" ]]; then
     keytool -genkeypair -keystore "$out/eschatia.p12" -storepass android -alias eschatia \
         -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Eschatia'

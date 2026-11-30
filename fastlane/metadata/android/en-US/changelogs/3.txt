@@ -1,0 +1,1 @@
+Share saved memories as original Markdown files through Android’s share sheet. Delete memories from the same menu after confirming.
